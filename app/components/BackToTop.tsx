@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { flyTo } from "@/lib/flyTo";
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -18,7 +19,7 @@ export default function BackToTop() {
   return (
     <button
       className={`back-to-top glass${visible ? " back-to-top--visible" : ""}`}
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => flyTo(0)}
       aria-label="Back to top"
     >
       <svg

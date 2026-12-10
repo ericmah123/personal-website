@@ -1,7 +1,5 @@
 "use client";
 
-import FlipCard from "./FlipCard";
-
 interface Entry {
   id: number;
   company: string;
@@ -11,6 +9,7 @@ interface Entry {
   ongoing: boolean;
   logoSrc: string;
   logoClass?: string;
+  diploma?: boolean;
 }
 
 const entries: Entry[] = [
@@ -18,17 +17,18 @@ const entries: Entry[] = [
     id: 0,
     company: "University of Alberta",
     title: "BSc Computer Science",
-    dateLabel: "Sept 2021 – April 2026",
-    desc: "Graduated with a degree in Computer Science from the University of Alberta.",
+    dateLabel: "2021 – 2026",
+    desc: "Survived four and a half years of assignments due at 11:59 and walked out with a CS degree.",
     ongoing: false,
     logoSrc: "/Uofa_logo.png",
+    diploma: true,
   },
   {
     id: 1,
     company: "Keyera",
     title: "IT Business Solutions Co-op",
-    dateLabel: "May 2025 – Dec 2025",
-    desc: "Co-op rotation supporting IT business solutions. Worked on internal data infrastructure and tooling projects within the Databricks environment.",
+    dateLabel: "May – Dec 2025",
+    desc: "Happy member of the Corporate Solutions and Data Foundations project, making data easier to get to with the Data Storefront.",
     ongoing: false,
     logoSrc: "/keyera_logo.png",
   },
@@ -36,8 +36,8 @@ const entries: Entry[] = [
     id: 2,
     company: "Gibson Energy",
     title: "Information Services Analyst",
-    dateLabel: "March 2026 – June 2026",
-    desc: "Supported daily IT operations across hardware, software, and network environments. Managed device lifecycle including imaging, provisioning, and onboarding/offboarding. Performed Windows 10 to 11 upgrades and assisted with MDM and application troubleshooting.",
+    dateLabel: "Mar – Jun 2026",
+    desc: "IT service desk: imaging laptops and onboarding people. Monitors rescued: 47.",
     ongoing: false,
     logoSrc: "/Gibson_Energy_logo.png",
     logoClass: "tl-logo-wide",
@@ -46,82 +46,36 @@ const entries: Entry[] = [
     id: 3,
     company: "CNRL",
     title: "Technical Business Analyst",
-    dateLabel: "June 2026 – Present",
-    desc: "Starting as a Technical BA bridging engineering and business stakeholders in the energy sector.",
+    dateLabel: "Jun 2026 – now",
+    desc: "Helping AI initiatives get off the ground and backing up PA and FDC, turning business asks into things that can be built.",
     ongoing: true,
     logoSrc: "/cnrl-icon.png",
   },
 ];
-
-function EntryCard({ entry }: { entry: Entry }) {
-  const front = (
-    <div className="tl-card-head">
-      <div className={`tl-card-logo${entry.logoClass ? ` ${entry.logoClass}` : ""}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={entry.logoSrc} alt={entry.company} />
-      </div>
-      <div className="tl-card-info">
-        <div className="tl-company">{entry.company}</div>
-        <div className="tl-role">{entry.title}</div>
-        <div className="tl-date">{entry.dateLabel}</div>
-      </div>
-    </div>
-  );
-
-  const back = <p className="tl-card-desc">{entry.desc}</p>;
-
-  return (
-    <div className="tl-flip-wrap">
-      <FlipCard
-        frontContent={front}
-        backContent={back}
-        flipTrigger="click"
-        flipDirection="horizontal"
-        animationDuration={0.6}
-        easingFunction="easeInOut"
-        perspective={1000}
-        ongoing={entry.ongoing}
-        style={{ height: "100%" }}
-      />
-    </div>
-  );
-}
 
 export default function Timeline() {
   return (
     <section id="experience" className="page-section">
       <div className="section-label reveal">Experience</div>
 
-      {/* ── Desktop: centered alternating timeline ─────────── */}
-      <div className="tl-center reveal d-80">
-        <div className="tl-spine" aria-hidden="true" />
-
-        {entries.map((entry, i) => {
-          const side = i % 2 === 0 ? "left" : "right";
-          return (
-            <div key={entry.id} className="tl-row">
-              <div className="tl-side tl-side-left">
-                {side === "left" && <EntryCard entry={entry} />}
+      <ul className="badge-pile reveal d-80">
+        {entries.map((entry) => (
+          <li key={entry.id} className={`badge${entry.ongoing ? " badge-current" : ""}${entry.diploma ? " badge-diploma" : ""}`} tabIndex={0}>
+            <div className="badge-window">
+              <div className={`badge-photo${entry.logoClass ? " badge-logo-wide" : ""}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={entry.logoSrc} alt="" />
               </div>
-              <div className="tl-node" aria-hidden="true">
-                <div
-                  className={`tl-dot${entry.ongoing ? " tl-dot-ongoing" : ""}`}
-                />
-              </div>
-              <div className="tl-side tl-side-right">
-                {side === "right" && <EntryCard entry={entry} />}
+              <div className="badge-details">
+                <p className="badge-date">{entry.dateLabel}</p>
+                <p className="badge-desc">{entry.desc}</p>
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      {/* ── Mobile: vertical list, same EntryCard component ── */}
-      <div className="tl-list">
-        {entries.map((entry) => (
-          <EntryCard key={entry.id} entry={entry} />
+            <h3 className="badge-company">{entry.company}</h3>
+            <p className="badge-role">{entry.title}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

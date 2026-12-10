@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import NavCharacter from "./NavCharacter"
+import { flyTo } from "@/lib/flyTo"
 
 type NavLink = {
   label: string
@@ -22,8 +23,12 @@ const links: NavLink[] = [
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const pathname = usePathname()
+  // Home shows plain links until the big face has scrolled away, then the face pill
+  const atTop = pathname === "/" && !pastHero
+  const shown = (atTop && !scrolled) || open
   const introTimers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   // Briefly show nav links after the hero finishes loading, then collapse —
@@ -47,14 +52,17 @@ export default function Navbar() {
     }
     function onScroll() {
       setScrolled(window.scrollY > 72)
+      const face = document.querySelector(".portrait-face")
+      setPastHero(!!face && face.getBoundingClientRect().bottom < 0)
     }
+    onScroll()
     document.addEventListener("pointerdown", onPointerDown)
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
       document.removeEventListener("pointerdown", onPointerDown)
       window.removeEventListener("scroll", onScroll)
     }
-  }, [])
+  }, [pathname])
 
   function handleToggle() {
     introTimers.current.forEach(clearTimeout)
@@ -70,19 +78,21 @@ export default function Navbar() {
     if (pathname === "/" && "scrollId" in link) {
       e.preventDefault()
       if (link.scrollId === null) {
-        window.scrollTo({ top: 0, behavior: "smooth" })
+        flyTo(0)
       } else {
-        document.getElementById(link.scrollId!)?.scrollIntoView({ behavior: "smooth" })
+        const section = document.getElementById(link.scrollId!)
+        if (section) flyTo(section.getBoundingClientRect().top + window.scrollY)
       }
     }
     // Otherwise let <Link> handle the navigation normally
   }
 
   return (
-    <div className="sticky top-5 z-20 pt-5 flex justify-center">
+    // Between the two states the nav fades out, so links never sit on top of the big face
+    <div className={`sticky top-5 z-20 pt-5 flex justify-center nav-wrap${atTop && scrolled ? " nav-away" : ""}`}>
       <nav
         ref={navRef}
-        className={`nav-pill glass${open ? " nav-open" : ""}${scrolled ? " nav-scrolled" : ""}`}
+        className={`nav-pill glass${shown ? " nav-open" : ""}${atTop ? " nav-top" : scrolled ? " nav-scrolled" : ""}`}
         onClick={(e) => {
           if (e.target !== e.currentTarget) return
           handleToggle()
@@ -105,7 +115,7 @@ export default function Navbar() {
         </button>
 
         {/* Links — expand between face and dots */}
-        <div id="nav-links" className={`nav-items${open ? " nav-items-open" : ""}`} aria-hidden={!open}>
+        <div id="nav-links" className={`nav-items${shown ? " nav-items-open" : ""}`} aria-hidden={!shown}>
           {links.map((link, i) => (
             <Link
               key={link.href}

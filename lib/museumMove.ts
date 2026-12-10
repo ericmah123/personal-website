@@ -1,0 +1,54 @@
+export interface Spot { x: number; z: number }
+/** Floor rectangle: centre and half size. */
+export interface Block extends Spot { hx: number; hz: number }
+
+const BODY = 0.3
+
+/* A corridor (x from -2 to 2) with two 9 x 9 rooms on each side, in the same order as `projects`.
+   `turn` rotates each room so its exhibit faces its doorway. */
+export const ROOMS = [
+  { x: -6.5, z: 4.5, turn: Math.PI / 2 },
+  { x: 6.5, z: 4.5, turn: -Math.PI / 2 },
+  { x: -6.5, z: -4.5, turn: Math.PI / 2 },
+  { x: 6.5, z: -4.5, turn: -Math.PI / 2 },
+]
+
+export const WALLS: Block[] = [
+  // outer shell
+  ...[-9, 9].map((z) => ({ x: 0, z, hx: 11, hz: 0.1 })),
+  ...[-11, 11].map((x) => ({ x, z: 0, hx: 0.1, hz: 9 })),
+  // between neighbouring rooms
+  ...[-6.5, 6.5].map((x) => ({ x, z: 0, hx: 4.5, hz: 0.1 })),
+  // corridor sides, leaving a 2.4 wide doorway into each room
+  ...[-2, 2].flatMap((x) => [
+    { x, z: -7.35, hx: 0.1, hz: 1.65 },
+    { x, z: 0, hx: 0.1, hz: 3.3 },
+    { x, z: 7.35, hx: 0.1, hz: 1.65 },
+  ]),
+]
+
+// footprint of what stands in each room (already turned to world axes)
+const EXHIBITS: Block[] = [
+  { x: -7.5, z: 4.5, hx: 1.8, hz: 3 },
+  { x: 7.5, z: 4.5, hx: 1.1, hz: 2.3 },
+  { x: -7.5, z: -4.5, hx: 2.1, hz: 2.1 },
+  { x: 7.5, z: -4.5, hx: 1.1, hz: 2.8 },
+]
+
+const blocked = (x: number, z: number) =>
+  [...WALLS, ...EXHIBITS].some((b) => Math.abs(x - b.x) < b.hx + BODY && Math.abs(z - b.z) < b.hz + BODY)
+
+/** One walking step. Axes resolve separately so you slide along walls instead of sticking. */
+export function walk(from: Spot, yaw: number, forward: number, strafe: number, distance: number): Spot {
+  const dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * distance
+  const dz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * distance
+  const x = blocked(from.x + dx, from.z) ? from.x : from.x + dx
+  const z = blocked(x, from.z + dz) ? from.z : from.z + dz
+  return { x, z }
+}
+
+/** Index of the room you are standing in, or -1 in the corridor. */
+export function roomAt({ x, z }: Spot): number {
+  if (Math.abs(x) <= 2) return -1
+  return (x > 0 ? 1 : 0) + (z < 0 ? 2 : 0)
+}
