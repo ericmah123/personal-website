@@ -8,7 +8,7 @@ interface Entry {
   desc: string;
   ongoing: boolean;
   logoSrc: string;
-  logoClass?: string;
+  wideLogo?: boolean;
   diploma?: boolean;
 }
 
@@ -40,7 +40,7 @@ const entries: Entry[] = [
     desc: "IT service desk: imaging laptops and onboarding people. Monitors rescued: 47.",
     ongoing: false,
     logoSrc: "/Gibson_Energy_logo.png",
-    logoClass: "tl-logo-wide",
+    wideLogo: true,
   },
   {
     id: 3,
@@ -62,7 +62,7 @@ export default function Timeline() {
         {entries.map((entry) => (
           <li key={entry.id} className={`badge${entry.ongoing ? " badge-current" : ""}${entry.diploma ? " badge-diploma" : ""}`} tabIndex={0}>
             <div className="badge-window">
-              <div className={`badge-photo${entry.logoClass ? " badge-logo-wide" : ""}`}>
+              <div className={`badge-photo${entry.wideLogo ? " badge-logo-wide" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={entry.logoSrc} alt="" />
               </div>
