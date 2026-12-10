@@ -35,8 +35,20 @@ const EXHIBITS: Block[] = [
   { x: 7.5, z: -4.5, hx: 1.1, hz: 2.8 },
 ]
 
+/** Where each room's plaque stand sits, in room-local axes: just inside the door, to one side. */
+export const PLAQUE = { x: 2.3, z: 2.3 }
+
+const PLAQUES: Block[] = ROOMS.map(({ x, z, turn }) => ({
+  x: x + PLAQUE.x * Math.cos(turn) + PLAQUE.z * Math.sin(turn),
+  z: z - PLAQUE.x * Math.sin(turn) + PLAQUE.z * Math.cos(turn),
+  hx: 0.2,
+  hz: 0.2,
+}))
+
 const blocked = (x: number, z: number) =>
-  [...WALLS, ...EXHIBITS].some((b) => Math.abs(x - b.x) < b.hx + BODY && Math.abs(z - b.z) < b.hz + BODY)
+  [...WALLS, ...EXHIBITS, ...PLAQUES].some((b) => Math.abs(x - b.x) < b.hx + BODY && Math.abs(z - b.z) < b.hz + BODY)
+
+export const isMoveKey = (key: string) => /^([wasd]|arrow(up|down|left|right))$/i.test(key)
 
 /** One walking step. Axes resolve separately so you slide along walls instead of sticking. */
 export function walk(from: Spot, yaw: number, forward: number, strafe: number, distance: number): Spot {
@@ -52,3 +64,13 @@ export function roomAt({ x, z }: Spot): number {
   if (Math.abs(x) <= 2) return -1
   return (x > 0 ? 1 : 0) + (z < 0 ? 2 : 0)
 }
+
+/** The scroll-driven walk in: how solid the room is and where you stand at scroll progress 0 to 1. */
+export function entrance(progress: number) {
+  const p = Math.max(0, Math.min(1, progress))
+  // faded in by the time the room fills the screen, then the rest of the scroll is footsteps
+  return { fade: Math.min(1, p / 0.45), z: 8.6 - 1.6 * p, bob: Math.abs(Math.sin(p * Math.PI * 5)) * 0.05 * (1 - p) }
+}
+
+/** Walking starts at the end of the scroll; the gap before it ends stops a trackpad nudge throwing you out. */
+export const isInside = (progress: number, was: boolean) => progress >= (was ? 0.85 : 0.99)

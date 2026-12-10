@@ -1,7 +1,9 @@
+import { isMoveKey } from "./museumMove"
+
 const DURATION_MS = 1600
 
 // Native smooth scroll has no speed setting, so ease the position ourselves
-export function flyTo(top: number) {
+export function flyTo(top: number, keep: (key: string) => boolean = () => false) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     window.scrollTo({ top, behavior: "instant" })
     return
@@ -12,7 +14,8 @@ export function flyTo(top: number) {
 
   // Any input from the visitor takes the wheel back
   const inputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const
-  const stop = () => {
+  const stop = (e?: Event) => {
+    if (e instanceof KeyboardEvent && keep(e.key)) return
     cancelAnimationFrame(frame)
     inputs.forEach((type) => window.removeEventListener(type, stop))
   }
@@ -26,4 +29,10 @@ export function flyTo(top: number) {
     else stop()
   }
   frame = requestAnimationFrame(step)
+}
+
+// the museum is the bottom of the home page, so "projects" means all the way down
+export function flyIntoMuseum() {
+  // someone already pressing W wants to walk, not to stop short of the door
+  flyTo(document.documentElement.scrollHeight - window.innerHeight, isMoveKey)
 }

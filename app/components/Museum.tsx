@@ -2,13 +2,12 @@
 
 // three + @react-three/fiber: needed to render the walkable 3D room
 import { Canvas, useFrame } from "@react-three/fiber"
-import Link from "next/link"
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { projects } from "@/lib/projects"
-import { ROOMS, WALLS, roomAt, walk } from "@/lib/museumMove"
+import { ROOMS, WALLS, entrance, isMoveKey, roomAt, walk } from "@/lib/museumMove"
 import { Box, HiringQueue, Octagon, Railway, Shop, Sign } from "./MuseumExhibits"
 import { Arena, Boutique, Office, RailYard } from "./MuseumRooms"
-import Whirlpool from "./Whirlpool"
+import Plaque from "./MuseumPlaque"
 
 const clampPitch = (pitch: number) => Math.max(-1.2, Math.min(1.2, pitch))
 
@@ -17,6 +16,9 @@ interface Controls {
   yaw: number
   pitch: number
 }
+
+// where you last stood; module scope so it outlives a trip to another page, gone on reload
+const visit: { spot?: { x: number; z: number; yaw: number; pitch: number } } = {}
 
 const SHOWS = [
   [RailYard, Railway],
@@ -49,6 +51,7 @@ function Building() {
             </group>
             <group position={[room.x, 0, room.z]} rotation={[0, room.turn, 0]}>
               <Theme />
+              <Plaque project={projects[i]} />
               <group position={[0, 0, -1]}><Show /></group>
             </group>
           </group>
@@ -58,10 +61,30 @@ function Building() {
   )
 }
 
-function Walker({ controls, onNear }: { controls: RefObject<Controls>; onNear: (exhibit: number) => void }) {
+interface WalkerProps {
+  controls: RefObject<Controls>
+  progress: RefObject<number>
+  inside: boolean
+  onNear: (exhibit: number) => void
+}
+
+function Walker({ controls, progress, inside, onNear }: WalkerProps) {
   const turned = useRef(0) // from keys and buttons; dragging lives in controls.yaw
 
   useFrame(({ camera }, delta) => {
+    if (!inside) {
+      onNear(-1)
+      // been in before: stay put and let the fade do the work, so nothing jumps
+      if (visit.spot) {
+        camera.rotation.set(visit.spot.pitch, visit.spot.yaw, 0, "YXZ")
+        return
+      }
+      // first time on the way in: scrolling does the walking
+      const step = entrance(progress.current)
+      camera.position.set(0, 1.7 + step.bob, step.z)
+      camera.rotation.set(-0.2, 0, 0, "YXZ")
+      return
+    }
     const c = controls.current
     const axis = (plus: string, minus: string) => Number(c.held.has(plus)) - Number(c.held.has(minus))
     const dt = Math.min(delta, 0.05)
@@ -71,6 +94,7 @@ function Walker({ controls, onNear }: { controls: RefObject<Controls>; onNear: (
     const next = walk(camera.position, yaw, forward, axis("d", "a"), dt * 3)
     camera.position.set(next.x, 1.7, next.z)
     camera.rotation.set(c.pitch, yaw, 0, "YXZ")
+    visit.spot = { x: next.x, z: next.z, yaw, pitch: c.pitch }
     onNear(roomAt(next))
   })
   return null
@@ -83,12 +107,50 @@ const PAD = [
   { key: "arrowright", label: "Turn right", icon: "↻" },
 ]
 
-export default function Museum() {
-  const controls = useRef<Controls>({ held: new Set(), yaw: 0, pitch: -0.2 })
+export interface MuseumProps {
+  progress: RefObject<number>
+  inside: boolean
+  visible: boolean
+}
+
+export default function Museum({ progress, inside, visible }: MuseumProps) {
+  const controls = useRef<Controls>({ held: new Set(), yaw: visit.spot?.yaw ?? 0, pitch: visit.spot?.pitch ?? -0.2 })
   const drag = useRef<{ x: number; y: number } | null>(null)
   const [near, setNear] = useState(-1)
   const exhibit = projects[near]
   const [locked, setLocked] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  // browsers refuse a lock now and then (right after Esc, say); the next click on the room still works
+  function lockMouse(canvas: HTMLCanvasElement | null | undefined) {
+    Promise.resolve(canvas?.requestPointerLock()).catch(() => {})
+  }
+
+  function readPlaque() {
+    controls.current.held.clear()
+    // free the mouse so the links can be clicked
+    if (document.pointerLockElement) document.exitPointerLock()
+    dialog.current?.showModal()
+  }
+
+  // walking back out: hand the mouse back to the page
+  useEffect(() => {
+    if (inside) return
+    if (document.pointerLockElement) document.exitPointerLock()
+    dialog.current?.close()
+    controls.current.held.clear()
+  }, [inside])
+
+  useEffect(() => {
+    if (!inside) return
+    const interact = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "e" || e.repeat || e.metaKey || e.ctrlKey) return
+      if (dialog.current?.open) dialog.current.close()
+      else if (near >= 0) readPlaque()
+    }
+    window.addEventListener("keydown", interact)
+    return () => window.removeEventListener("keydown", interact)
+  }, [near, inside])
 
   // FPS mouse look: while the pointer is locked, every mouse movement turns the view
   useEffect(() => {
@@ -109,10 +171,11 @@ export default function Museum() {
   }, [])
 
   useEffect(() => {
+    if (!inside) return
     const held = controls.current.held
     const down = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase()
-      if (e.metaKey || e.ctrlKey || !(key.startsWith("arrow") || "wasd".includes(key))) return
+      if (e.metaKey || e.ctrlKey || dialog.current?.open || !isMoveKey(key)) return
       e.preventDefault()
       held.add(key)
     }
@@ -126,21 +189,22 @@ export default function Museum() {
       window.removeEventListener("keyup", up)
       window.removeEventListener("blur", clear)
     }
-  }, [])
+  }, [inside])
 
   return (
     <div
       className="museum"
       onPointerDown={(e) => {
+        if (!inside) return
         if (e.pointerType !== "mouse") {
           drag.current = { x: e.clientX, y: e.clientY }
         } else if (e.target instanceof HTMLCanvasElement) {
-          // browsers refuse a re-lock right after Esc; the next click works
-          Promise.resolve(e.target.requestPointerLock()).catch(() => {})
+          lockMouse(e.target)
         }
       }}
       onPointerUp={() => { drag.current = null }}
       onPointerLeave={() => { drag.current = null }}
+      onPointerCancel={() => { drag.current = null }}
       onPointerMove={(e) => {
         if (!drag.current) return
         const c = controls.current
@@ -149,52 +213,78 @@ export default function Museum() {
         drag.current = { x: e.clientX, y: e.clientY }
       }}
     >
-      <Canvas camera={{ position: [0, 1.7, 8], fov: 65 }} dpr={[1, 2]}>
+      <Canvas camera={{ position: [visit.spot?.x ?? 0, 1.7, visit.spot?.z ?? 8.6], fov: 65 }} dpr={[1, 2]} frameloop={visible ? "always" : "never"}>
         <Building />
-        <Walker controls={controls} onNear={setNear} />
+        <Walker controls={controls} progress={progress} inside={inside} onNear={setNear} />
       </Canvas>
 
-      <Link href="/#projects" className="museum-exit glass">← Leave museum</Link>
 
-      <div className="museum-placard" aria-live="polite">
-        {exhibit ? (
+      <p className="sr-only" aria-live="polite">{exhibit ? `${exhibit.name}. Press E to read the plaque.` : ""}</p>
+      {exhibit && (
+        <button className="museum-interact" onClick={readPlaque}>
+          <kbd>E</kbd> Read the plaque
+        </button>
+      )}
+
+      <dialog
+        ref={dialog}
+        className="plaque"
+        aria-labelledby="plaque-title"
+        onClose={() => {
+          // straight back to mouse look; touch screens have no pointer to lock
+          if (inside && window.matchMedia("(pointer: fine)").matches) lockMouse(document.querySelector<HTMLCanvasElement>(".museum canvas"))
+        }}
+      >
+        {exhibit && (
           <>
-            <h1>{exhibit.name}</h1>
+            <h1 id="plaque-title">{exhibit.name}</h1>
+            {exhibit.problem && (
+              <>
+                <h2>The problem</h2>
+                <p>{exhibit.problem}</p>
+              </>
+            )}
+            <h2>{exhibit.problem ? "What I built" : "About"}</h2>
             <p>{exhibit.description}</p>
+            <h2>Made with</h2>
+            <p>{exhibit.stack.join(" · ")}</p>
             {exhibit.links && (
               <p>
                 {exhibit.links.map((link) => (
                   <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>
                 ))}
-                {locked && " (press Esc to click)"}
               </p>
             )}
+            <form method="dialog">
+              <button>Close (E or Esc)</button>
+            </form>
           </>
-        ) : (
-          <p>Step through a doorway.</p>
         )}
-      </div>
+      </dialog>
 
-      <p className="museum-help">
-        {locked ? "W A S D to move · Esc to free the mouse" : "Click to look around with your mouse"}
-      </p>
-      {locked && <div className="museum-crosshair" aria-hidden="true" />}
-      <Whirlpool direction="out" />
+      {inside && (
+        <>
+          <p className="museum-help">
+            {locked ? "W A S D to move · E to read · Esc for the mouse and menu" : "Click to look around with your mouse"}
+          </p>
+          {locked && <div className="museum-crosshair" aria-hidden="true" />}
 
-      <div className="museum-pad">
-        {PAD.map(({ key, label, icon }) => (
-          <button
-            key={key}
-            aria-label={label}
-            onPointerDown={(e) => { e.stopPropagation(); controls.current.held.add(key) }}
-            onPointerUp={() => controls.current.held.delete(key)}
-            onPointerLeave={() => controls.current.held.delete(key)}
-            onPointerCancel={() => controls.current.held.delete(key)}
-          >
-            {icon}
-          </button>
-        ))}
-      </div>
+          <div className="museum-pad">
+            {PAD.map(({ key, label, icon }) => (
+              <button
+                key={key}
+                aria-label={label}
+                onPointerDown={(e) => { e.stopPropagation(); controls.current.held.add(key) }}
+                onPointerUp={() => controls.current.held.delete(key)}
+                onPointerLeave={() => controls.current.held.delete(key)}
+                onPointerCancel={() => controls.current.held.delete(key)}
+              >
+                {icon}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

@@ -30,6 +30,17 @@ body {
   --glass-blur: 22px;
 }
 
+/* ── Sketchbook backdrop ────────────────────────────────────── */
+/* warm charcoal, a dot grid like notebook paper, and a red glow behind the top of the page */
+body {
+  background-color: #13100f;
+  background-image:
+    radial-gradient(rgba(239, 228, 200, 0.13) 1px, transparent 1.6px),
+    radial-gradient(ellipse 70% 100% at 50% 0, rgba(var(--accent-rgb), 0.13), transparent 70%);
+  background-size: 26px 26px, 100% 100vh;
+  background-repeat: repeat, no-repeat;
+}
+
 /* ── Liquid glass surface ───────────────────────────────────── */
 .glass {
   position: relative;
@@ -414,6 +425,17 @@ body {
   .portrait-note, .portrait-note path { transition: none !important; }
 }
 
+/* handwritten section headings with a pen-stroke underline */
+.hand-heading {
+  width: fit-content;
+  margin: 0 auto 36px;
+  font-family: var(--font-hand), cursive;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+}
+.hand-heading svg { display: block; width: 100%; height: 14px; fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+
 /* ── Section labels ─────────────────────────────────────────── */
 .section-label {
   display: inline-flex;
@@ -619,61 +641,58 @@ body {
 }
 
 /* ── Project list + museum ──────────────────────────────────── */
-.ticket {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  margin: 24px auto 0;
-  border: 0;
-  border-radius: 14px;
-  background: #efe4c8;
-  color: #141414;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  rotate: -2deg;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
-  transition: rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1), scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ticket:hover, .ticket:focus-visible { rotate: 0deg; scale: 1.04; }
-.ticket-main { display: flex; flex-direction: column; gap: 6px; padding: 28px 40px; }
-.ticket-title { font-size: clamp(24px, 3vw, 38px); font-weight: 600; letter-spacing: -0.02em; }
-.ticket-sub { font-size: 14px; color: #555; }
-.ticket-stub {
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  border-left: 3px dashed #0f0f0f;
-  color: #b52a2a;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  justify-content: center;
-}
-
 .work-toggle { margin-top: 20px; }
 .work-toggle summary { width: fit-content; margin: 0 auto; color: var(--muted); font-size: 14px; cursor: pointer; }
 .work-toggle summary:hover { color: var(--red); }
 .work-toggle[open] summary { margin-bottom: 24px; }
 
-.whirlpool { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
-.whirlpool svg { width: 100%; height: 100%; fill: none; stroke-width: 7; stroke-linecap: round; }
-.whirlpool path { stroke: var(--red); }
-.whirlpool path:nth-child(3n + 2) { stroke: var(--amber); }
-.whirlpool path:nth-child(3n) { stroke: #efe4c8; }
-.whirlpool-in { animation: pool-fill 1.5s ease-in both; }
-.whirlpool-in svg { animation: pool-in 1.5s cubic-bezier(0.5, 0, 0.7, 0.4) both; }
-.whirlpool-out { animation: pool-clear 1.2s 0.2s ease-out both; }
-.whirlpool-out svg { animation: pool-out 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) both; }
-.is-swirling { animation: swallow 1.4s cubic-bezier(0.6, 0, 0.8, 0.4) both; }
+.museum-interact {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid var(--glass-stroke);
+  border-radius: 999px;
+  background: rgba(12, 12, 12, 0.82);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.museum-interact kbd { padding: 2px 8px; border: 1px solid var(--text); border-radius: 5px; font: inherit; font-size: 12px; }
 
-@keyframes pool-fill { from { background: transparent; } to { background: #0f0f0f; } }
-@keyframes pool-clear { from { background: #0f0f0f; opacity: 1; } to { background: transparent; opacity: 0; } }
-@keyframes pool-in { from { scale: 0; rotate: 0deg; } to { scale: 1.8; rotate: 720deg; } }
-@keyframes pool-out { from { scale: 1.8; rotate: 0deg; } to { scale: 0; rotate: 540deg; } }
-@keyframes swallow { to { scale: 0; rotate: 540deg; } }
+/* brass museum plaque with a screw in each corner */
+.plaque {
+  margin: auto;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 40px 44px 32px;
+  border: 6px double #4a3714;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 14px 14px, #5c4719 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 14px) 14px, #5c4719 5px, transparent 6px),
+    radial-gradient(circle at 14px calc(100% - 14px), #5c4719 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #5c4719 5px, transparent 6px),
+    linear-gradient(135deg, #e0c684, #b8964f 50%, #d9bd78);
+  color: #231905;
+  font-family: Georgia, serif;
+  text-align: center;
+  line-height: 1.6;
+  user-select: text;
+  cursor: auto;
+}
+.plaque::backdrop { background: rgba(5, 4, 3, 0.75); }
+.plaque h1 { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.plaque h2 { margin-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+.plaque p { margin-top: 4px; font-size: 15px; }
+.plaque a { display: inline-block; margin: 10px 10px 0; font-weight: 700; text-decoration: underline; }
+.plaque button { margin-top: 22px; padding: 6px 16px; border: 1px solid #4a3714; border-radius: 4px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 
 .museum-crosshair {
   position: absolute;
@@ -687,11 +706,6 @@ body {
   mix-blend-mode: difference;
 }
 .museum-help { position: absolute; top: 28px; right: 20px; color: var(--text); font-size: 13px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .whirlpool { display: none; }
-  .ticket { transition: none; }
-}
 
 @media (hover: none) {
   .museum-help { display: none; }
@@ -716,32 +730,28 @@ body {
 .work-stack { color: var(--muted); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 12px; }
 .work-link { display: inline-block; margin: 10px 18px 0 0; color: var(--red); }
 
-/* covers the site nav and footer: the room is the whole screen */
-.museum {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
+#projects { padding-bottom: 0; } /* the room is the bottom of the page */
+
+/* a tall runway: the room sticks to the screen while you scroll, fading and walking you in */
+.walk-in { height: 220svh; margin: 24px calc(50% - 50vw) 0; }
+.walk-in .museum {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
   background: #0f0f0f;
-  touch-action: none;
+  touch-action: pan-y; /* swiping up and down still scrolls, so phones never get stuck */
   user-select: none;
-  cursor: grab;
 }
-.museum-exit { position: absolute; top: 20px; left: 20px; padding: 10px 16px; border-radius: 999px; font-size: 14px; }
-.museum-placard {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  max-width: 380px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--text);
-  color: #141414;
-  font-size: 13px;
-  line-height: 1.55;
+/* no hard edge: the top of the room bleeds into the page until it has fully arrived */
+.walk-in { --fade: 0; }
+.walk-in .museum {
+  opacity: var(--fade);
+  mask-image: linear-gradient(transparent, #000 calc((1 - var(--fade)) * 60%));
 }
-.museum-placard a { margin-right: 14px; color: #b52a2a; font-weight: 600; }
-.museum-placard h1 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
-.museum-pad { position: absolute; right: 20px; bottom: 20px; display: grid; grid-template-columns: repeat(3, 52px); gap: 8px; }
+.walk-in.is-inside .museum { cursor: grab; }
+body:has(.plaque[open]) { overflow: hidden; } /* on body: on html it would unpin the sticky room */
+.museum-pad { position: absolute; right: 20px; bottom: 90px; display: grid; grid-template-columns: repeat(3, 52px); gap: 8px; }
 .museum-pad button {
   height: 52px;
   border-radius: 12px;
@@ -755,61 +765,7 @@ body {
 
 @media (max-width: 640px) {
   .work-item { grid-template-columns: 1fr; gap: 10px; }
-  .museum-placard { right: 20px; bottom: 150px; }
-}
-
-/* ── Back to top ────────────────────────────────────────────── */
-.back-to-top {
-  position: fixed;
-  bottom: 36px;
-  left: 50%;
-  transform: translateX(-50%) translateY(10px);
-  z-index: 50;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(10px);
-  pointer-events: none;
-  transition:
-    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.back-to-top--visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-  pointer-events: auto;
-}
-
-.back-to-top:hover {
-  color: var(--red);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  box-shadow:
-    inset 0 1px 0 var(--glass-edge),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.02),
-    inset 0 -14px 30px rgba(0, 0, 0, 0.22),
-    0 18px 40px rgba(0, 0, 0, 0.45),
-    0 0 18px rgba(var(--accent-rgb), 0.18);
-}
-
-@media (max-width: 640px) {
-  .back-to-top { bottom: 24px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .back-to-top { transition: opacity 0.2s ease; }
-  .back-to-top { transform: translateX(-50%) !important; }
-  .back-to-top--visible { transform: translateX(-50%) !important; }
-}
+  }
 
 /* ── Responsive ─────────────────────────────────────────────── */
 

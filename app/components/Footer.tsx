@@ -1,4 +1,10 @@
+"use client";
+import { usePathname } from "next/navigation";
+
 export default function Footer() {
+  // the home page ends in the museum
+  if (usePathname() === "/") return null;
+
   return (
     <footer className="relative z-[1] mt-auto pt-14 pb-11">
       <div className="shell footer-inner">

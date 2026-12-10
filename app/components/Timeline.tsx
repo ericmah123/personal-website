@@ -56,7 +56,12 @@ const entries: Entry[] = [
 export default function Timeline() {
   return (
     <section id="experience" className="page-section">
-      <div className="section-label reveal">Experience</div>
+      <h2 className="hand-heading reveal">
+        where I&apos;ve been
+        <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 9 C 50 3, 120 12, 197 5" />
+        </svg>
+      </h2>
 
       <ul className="badge-pile reveal d-80">
         {entries.map((entry) => (

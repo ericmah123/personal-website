@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import NavCharacter from "./NavCharacter"
-import { flyTo } from "@/lib/flyTo"
+import { flyIntoMuseum, flyTo } from "@/lib/flyTo"
 
 type NavLink = {
   label: string
@@ -79,6 +79,8 @@ export default function Navbar() {
       e.preventDefault()
       if (link.scrollId === null) {
         flyTo(0)
+      } else if (link.scrollId === "projects") {
+        flyIntoMuseum()
       } else {
         const section = document.getElementById(link.scrollId!)
         if (section) flyTo(section.getBoundingClientRect().top + window.scrollY)

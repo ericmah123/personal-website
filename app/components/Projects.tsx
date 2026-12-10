@@ -1,16 +1,19 @@
-import MuseumDoor from "./MuseumDoor";
+import MuseumWalkIn from "./MuseumWalkIn";
 import { projects } from "@/lib/projects";
 
 export default function Projects() {
   return (
     <section id="projects" className="page-section">
-      <div className="section-label reveal">Projects</div>
-
-      <MuseumDoor />
+      <h2 className="hand-heading reveal">
+        things I&apos;ve built
+        <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M3 9 C 50 3, 120 12, 197 5" />
+        </svg>
+      </h2>
 
       <details className="work-toggle">
         <summary>Just show me the list</summary>
-      <ul className="work-list">
+        <ul className="work-list">
           {projects.map((project) => (
             <li key={project.name} className="work-item">
               <h3 className="work-name">{project.name}</h3>
@@ -28,6 +31,8 @@ export default function Projects() {
           ))}
         </ul>
       </details>
+
+      <MuseumWalkIn />
     </section>
   );
 }
