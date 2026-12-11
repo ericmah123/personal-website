@@ -155,6 +155,9 @@ body {
   white-space: nowrap;
 }
 
+/* only focusable as the skip link's target; clicking the page then typing would ring the whole of it */
+#main-content:focus { outline: none; }
+
 /* ── Dynamic Nav ────────────────────────────────────────────── */
 .nav-pill {
   display: inline-flex;
@@ -779,80 +782,77 @@ body:has(.plaque[open]) { overflow: hidden; } /* on body: on html it would unpin
 /* ── Eric's Corner ──────────────────────────────────────────── */
 .corner-page { padding: 80px 0 120px; }
 
-.corner-subtitle {
-  font-size: clamp(1.15rem, 2vw, 1.55rem);
-  color: var(--text);
-  margin-top: 10px;
-  line-height: 1.45;
-  font-weight: 300;
-  max-width: 52ch;
-  text-wrap: pretty;
-}
-
-.corner-filters {
+/* corkboard in a wooden frame, speckled like the real thing */
+.corkboard {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 44px;
-  margin-bottom: 40px;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 44px 36px;
+  min-height: 460px;
+  padding: 56px 32px;
+  list-style: none;
+  border: 14px solid #4a3220;
+  border-radius: 10px;
+  background:
+    radial-gradient(rgba(60, 34, 12, 0.45) 1px, transparent 2px) 0 0 / 11px 13px,
+    radial-gradient(rgba(255, 220, 170, 0.2) 1px, transparent 2px) 5px 7px / 17px 19px,
+    #9a6f47;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
-.corner-filter-pill,
-.corner-filter-active {
-  padding: 7px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
+.pin {
+  position: relative;
+  width: 250px;
+  background: var(--text);
+  color: #141414;
+  font-family: var(--font-hand), cursive;
+  font-size: 26px;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  rotate: -3deg;
+  transition: rotate 0.4s cubic-bezier(0.16, 1, 0.3, 1), scale 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pin:nth-child(even) { rotate: 2.5deg; translate: 0 22px; }
+.pin:is(:hover, :focus-within) { rotate: 0deg; scale: 1.04; }
+
+/* push pin */
+.pin::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a9a, var(--red) 45%, #8f1d1d);
+  box-shadow: 0 5px 6px rgba(0, 0, 0, 0.4);
 }
 
-.corner-filter-pill {
-  color: var(--muted);
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
+.pin-photo > button { display: block; width: 100%; padding: 18px 14px 16px; border: 0; background: none; color: inherit; font: inherit; text-wrap: inherit; cursor: pointer; }
+.pin-photo > button:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.pin-photo svg { display: block; width: 100%; margin-bottom: 14px; background: #24201e; fill: none; stroke: #efe4c8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pin-card a { display: block; padding: 28px 20px 20px; }
+.pin-card h2 { font-size: 30px; line-height: 1.05; margin-bottom: 10px; }
+.pin-card p { font-size: 22px; }
+.pin-card a:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 
-.corner-filter-pill:hover {
-  border-color: rgba(var(--accent-rgb), 0.55);
-  color: var(--text);
-}
+/* the photo off its pin: grows, then turns over to the notes on the back */
+.flip { margin: auto; padding: 0; border: 0; background: none; color: #141414; overflow: visible; perspective: 1200px; }
+.flip::backdrop { background: rgba(5, 4, 3, 0.75); }
+.flip-card { display: grid; width: min(360px, calc(100vw - 48px)); transform-style: preserve-3d; transform: rotateY(180deg); }
+.flip[open] .flip-card { animation: flip-over 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.flip-face { grid-area: 1 / 1; min-height: 400px; padding: 20px 18px; background: var(--text); backface-visibility: hidden; }
+.flip-back { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 32px 28px; background: #efe4c8; transform: rotateY(180deg); }
+.flip-back button { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: none; color: #b52a2a; font: inherit; font-size: 36px; line-height: 1; cursor: pointer; }
+@keyframes flip-over { from { transform: rotateY(0deg) scale(0.7); } }
 
-.corner-filter-active {
-  background: rgb(var(--accent-rgb));
-  color: #fff;
-  border: 1px solid rgb(var(--accent-rgb));
-  transition: opacity 0.18s ease;
-}
-
-.corner-filter-active:hover { opacity: 0.88; }
-
-.corner-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.corner-card {
-  border-radius: 16px;
-  text-decoration: none;
-  display: block;
-  transition:
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s ease,
-    background 0.4s ease,
-    box-shadow 0.4s ease;
-}
-
-.corner-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(var(--accent-rgb), 0.5);
-  box-shadow: 0 16px 48px rgba(226, 56, 56, 0.07), 0 4px 20px rgba(0, 0, 0, 0.32);
-}
-
-.corner-card-inner {
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+@media (prefers-reduced-motion: reduce) {
+  .pin { transition: none; }
+  .flip[open] .flip-card { animation: none; }
 }
 
 .corner-cat-pill {
@@ -873,62 +873,6 @@ body:has(.plaque[open]) { overflow: hidden; } /* on body: on html it would unpin
 .corner-cat-kitchen    { background: #e8a045; color: rgba(15, 15, 15, 0.85); }
 .corner-cat-tech       { background: rgba(245, 245, 245, 0.11); color: var(--muted); border: 1px solid rgba(245, 245, 245, 0.22); }
 .corner-cat-watch-play { background: rgba(232, 160, 69, 0.12); color: #e8a045; border: 1px solid rgba(232, 160, 69, 0.28); }
-
-.corner-card-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  margin: 0;
-}
-
-.corner-card-excerpt {
-  font-size: 0.9rem;
-  color: var(--muted);
-  line-height: 1.6;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.corner-card-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--hairline);
-}
-
-.corner-empty {
-  color: var(--muted);
-  padding: 48px 0;
-  font-size: 0.95rem;
-}
-
-/* Featured card — first post in the filtered view */
-.corner-card-featured {
-  grid-column: 1 / -1;
-  border-color: rgba(226, 56, 56, 0.14);
-}
-
-.corner-card-featured .corner-card-inner {
-  padding: 28px 32px;
-}
-
-.corner-card-featured .corner-card-title {
-  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.corner-card-featured .corner-card-excerpt {
-  -webkit-line-clamp: 4;
-}
 
 /* ── Post page ──────────────────────────────────────────────── */
 .post-page { padding: 80px 0 120px; }
@@ -1079,7 +1023,7 @@ body:has(.plaque[open]) { overflow: hidden; } /* on body: on html it would unpin
 .post-nav-link:hover .post-nav-title { color: var(--red); }
 
 @media (max-width: 640px) {
-  .corner-grid { grid-template-columns: 1fr; }
+  .corkboard { padding: 44px 14px; border-width: 9px; }
   .corner-page, .post-page { padding: 60px 0 80px; }
   .post-nav { flex-direction: column; }
   .post-nav-link { max-width: 100%; }

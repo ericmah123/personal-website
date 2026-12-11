@@ -2,10 +2,7 @@ import HomeEffects from "./components/HomeEffects";
 import Timeline from "./components/Timeline";
 import Projects from "./components/Projects";
 import NavCharacter from "./components/NavCharacter";
-import { Caveat } from "next/font/google";
-
-// Handwriting face for the portrait annotations and section headings
-const hand = Caveat({ subsets: ["latin"], variable: "--font-hand" });
+import { hand } from "./fonts";
 
 // Order sets position: top left, top right, bottom left, bottom right
 const notes = [

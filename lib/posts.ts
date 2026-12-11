@@ -46,16 +46,18 @@ function calcReadTime(text: string): number {
   return Math.max(1, Math.round(words / 200));
 }
 
-export function getAllPosts(): Post[] {
+export function getAllPosts(dir: string = NOTES_DIR): Post[] {
   const files = fs
-    .readdirSync(NOTES_DIR)
+    .readdirSync(dir)
     .filter((f) => f.endsWith(".mdx"));
 
   return files
     .map((filename) => {
       const slug = filename.replace(/\.mdx$/, "");
-      const raw = fs.readFileSync(path.join(NOTES_DIR, filename), "utf8");
+      const raw = fs.readFileSync(path.join(dir, filename), "utf8");
       const { data, content } = parseFrontmatter(raw);
+      // `hidden: true` in frontmatter takes a post off the site but keeps the file
+      if (data.hidden === "true") return null;
 
       return {
         slug,
@@ -67,6 +69,7 @@ export function getAllPosts(): Post[] {
         content,
       };
     })
+    .filter((post) => post !== null)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
