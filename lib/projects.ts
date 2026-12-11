@@ -27,7 +27,7 @@ export const projects: Project[] = [
   },
   {
     name: "EmploiFirst",
-    description: "Job application and management system with posting, tracking, and candidate communication.",
+    description: "A job platform built around students: postings curated for them, with application tracking and clear communication so they get a fair shake.",
     stack: ["React", "Node.js", "MySQL"],
     links: [
       { label: "GitHub", href: "https://github.com/UAlberta-CMPUT401/f24project-EmploiF1rst" },

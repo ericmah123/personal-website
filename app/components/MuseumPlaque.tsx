@@ -4,7 +4,7 @@ import { useMemo } from "react"
 import { CanvasTexture, SRGBColorSpace } from "three"
 import type { Project } from "@/lib/projects"
 import { PLAQUE } from "@/lib/museumMove"
-import { Box } from "./MuseumExhibits"
+import { Box, type Use } from "./MuseumExhibits"
 
 const W = 1024
 const H = 720
@@ -52,7 +52,7 @@ function engrave(project: Project) {
   return texture
 }
 
-export default function Plaque({ project }: { project: Project }) {
+export default function Plaque({ project, room }: { project: Project; room: number }) {
   const face = useMemo(() => engrave(project), [project])
   return (
     <group position={[PLAQUE.x, 0, PLAQUE.z]} rotation={[0, -0.45, 0]}>
@@ -61,7 +61,7 @@ export default function Plaque({ project }: { project: Project }) {
       {/* tilted back like a lectern so it reads from standing height */}
       <group position={[0, 1.18, 0]} rotation={[-0.6, 0, 0]}>
         <Box size={[1.28, 0.92, 0.05]} color="#6b5427" position={[0, 0, -0.03]} />
-        <mesh>
+        <mesh userData={{ use: { label: "Read the plaque", open: room } satisfies Use }}>
           <planeGeometry args={[1.2, 1.2 * (H / W)]} />
           <meshBasicMaterial map={face} />
         </mesh>

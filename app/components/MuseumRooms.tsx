@@ -59,29 +59,35 @@ export function RailYard() {
   )
 }
 
-/* Corner shop: checkered floor, stocked side shelves, hanging lamps */
+/* Corner shop: plank floor, panelled walls, stocked side shelves, hanging lamps */
 export function Boutique() {
   return (
     <>
-      <Shell floor="#e9dcc3" wall="#5f8f83" light="#ffdca8" />
-      {Array.from({ length: 64 }, (_, i) => (i + Math.floor(i / 8)) % 2 === 0 && (
-        <Box key={i} size={[1.1, 0.01, 1.1]} color="#8c4a3c" position={[-3.85 + (i % 8) * 1.1, 0.045, -3.85 + Math.floor(i / 8) * 1.1]} />
+      <Shell floor="#5a3b26" wall="#3d6a63" light="#ffdca8" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <Box key={i} size={[0.52, 0.01, 8.8]} color={["#6b4730", "#5f3f2a", "#734e35"][i % 3]} position={[-4.125 + i * 0.55, 0.045, 0]} />
       ))}
-      {[-4.15, 4.15].map((x) => [0.9, 1.7, 2.5].map((y) => (
+      {[-4.33, 4.33].map((x) => (
+        <group key={x}>
+          <Box size={[0.05, 0.8, 8.8]} color="#3d2718" position={[x, 0.4, 0]} />
+          <Box size={[0.08, 0.05, 8.8]} color="#a8843f" position={[x, 0.82, 0]} metal />
+        </group>
+      ))}
+      {[-4.15, 4.15].map((x) => [1.2, 1.9, 2.6].map((y) => (
         <group key={`${x}${y}`}>
-          <Box size={[0.4, 0.06, 5]} color="#8a6b4a" position={[x, y, -0.8]} />
-          {[-2.8, -1.8, -0.8, 0.2, 1.2].map((z, i) => (
-            <Box key={z} size={[0.3, 0.35, 0.4]} color={["#e8a045", "#5aa9e6", "#c58be0", "#7bc67e"][(i + Math.round(y)) % 4]} position={[x, y + 0.2, z]} />
+          <Box size={[0.4, 0.05, 3.6]} color="#7a5232" position={[x, y, 0]} />
+          {[-1.4, -0.7, 0, 0.7, 1.4].map((z, i) => (
+            <Box key={z} size={[0.28, 0.3 + (i % 2) * 0.1, 0.42]} color={["#a8743a", "#3a6b8c", "#765a8c", "#4a7a5a"][(i + Math.round(y)) % 4]} position={[x, y + 0.18 + (i % 2) * 0.05, z]} />
           ))}
         </group>
       )))}
-      {[-2, 0, 2].map((x) => (
-        <group key={x} position={[x, 0, 1]}>
-          <Box size={[0.03, 1, 0.03]} color="#222222" position={[0, 3.7, 0]} />
-          <Cone radius={0.35} height={0.3} color="#e8c14a" position={[0, 3.15, 0]} />
+      {[-2.4, 0, 2.4].map((x) => (
+        <group key={x} position={[x, 0, 2.2]}>
+          <Box size={[0.02, 0.8, 0.02]} color="#17130f" position={[0, 3.6, 0]} />
+          <Cone radius={0.28} height={0.24} color="#a8843f" position={[0, 3.15, 0]} />
+          <Box size={[0.14, 0.08, 0.14]} color="#ffe2ad" position={[0, 3.01, 0]} glow />
         </group>
       ))}
-      <Sign text="OPEN · no chasing data owners" width={3.2} position={[-0.6, 3.15, -1.2]} />
     </>
   )
 }
@@ -102,11 +108,17 @@ export function Arena() {
 
   return (
     <>
-      <Shell floor="#241416" wall="#171015" light="#ff9c9c" />
+      <Shell floor="#141217" wall="#0f0d12" light="#c9d4ff" />
       {seats.map(([x, row, z], i) => (
         <group key={i} ref={(g) => { crowd.current[i] = g }}>
-          <Box size={[0.35, 0.45, 0.3]} color={["#7a2e2e", "#33415c", "#5c5470", "#6b6b6b"][i % 4]} position={[x, 0.35 + row * 0.55, z]} />
-          <Box size={[0.22, 0.22, 0.22]} color="#c99a76" position={[x, 0.72 + row * 0.55, z]} />
+          <mesh position={[x, 0.36 + row * 0.55, z]}>
+            <capsuleGeometry args={[0.17, 0.2, 3, 8]} />
+            <meshStandardMaterial color={["#5a2428", "#26314a", "#43384f", "#3c3c42"][i % 4]} />
+          </mesh>
+          <mesh position={[x, 0.76 + row * 0.55, z]}>
+            <sphereGeometry args={[0.12, 10, 8]} />
+            <meshStandardMaterial color={["#c99a76", "#8d5b3c", "#e3b592"][i % 3]} />
+          </mesh>
         </group>
       ))}
       <pointLight position={[0, 2.8, -1]} intensity={14} color="#ffffff" />
@@ -144,7 +156,6 @@ export function Office() {
           <Box size={[0.05, 0.36, 0.02]} color="#222222" position={[0, 0.17, 0]} />
         </group>
       </group>
-      <Sign text="HANG IN THERE" width={2.4} position={[0, 3.4, -4.3]} />
     </>
   )
 }

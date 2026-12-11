@@ -706,6 +706,7 @@ body {
   mix-blend-mode: difference;
 }
 .museum-help { position: absolute; top: 28px; right: 20px; color: var(--text); font-size: 13px; }
+.museum-ticket { position: absolute; top: 28px; left: 20px; color: var(--amber, #e8a045); font-size: 13px; }
 
 @media (hover: none) {
   .museum-help { display: none; }

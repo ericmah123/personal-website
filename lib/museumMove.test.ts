@@ -40,3 +40,20 @@ test("movement keys do not cancel the fly-in, other keys do", () => {
   for (const key of ["w", "A", "ArrowUp"]) assert.ok(isMoveKey(key))
   for (const key of ["e", "Escape", "Tab", "as"]) assert.ok(!isMoveKey(key))
 })
+
+test("the shop's back room opens only once the door does", () => {
+  const walkAt = (open: boolean) => {
+    let at = { x: 6, z: 6.35 }
+    for (let i = 0; i < 40; i++) at = walk(at, -Math.PI / 2, 1, 0, 0.1, open)
+    return at.x
+  }
+  assert.ok(walkAt(false) < 7.5)
+  assert.ok(walkAt(true) > 9)
+})
+
+test("you walk around the button stands, not through them", () => {
+  // from inside the rail room's doorway side, straight at the train button
+  let at = { x: -4, z: 6.8 }
+  for (let i = 0; i < 40; i++) at = walk(at, Math.PI / 2, 1, 0, 0.1)
+  assert.ok(at.x > -5.45)
+})

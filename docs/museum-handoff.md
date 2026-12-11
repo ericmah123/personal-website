@@ -3,13 +3,13 @@
 A walkable first-person 3D museum of my projects, at the bottom of the home page.
 
 ## State
-- Branch `mockup/annotated-hero`. Nothing pushed, so the live site is unchanged.
-- Committed: `b895b35` (redesign + first museum), `366101e` (cleanup), then the walk-in museum.
+- Live: `main` deploys to Vercel production (https://personal-website-delta-orpin.vercel.app).
 
 ## How it behaves now
 - No button or separate page. Scrolling down fades the room in and walks the camera forward; once it fills the screen you can move.
 - Your spot and view are remembered until reload; after the first visit, scrolling only fades the room.
-- Click for mouse look. W A S D / arrows move, E reads a plaque, E or Esc closes it and re-captures the mouse.
+- Each room has a game (look at it, press E): send the train, request a box (opens a back room), pick a corner and ring the bell, apply to a student posting and watch the application reach an interview invite (EmploiFirst is about giving students a fair shake). Each stamps a ticket; all four unlock the contact sign at the far end of the corridor.
+- Click for mouse look. W A S D / arrows move, E reads a plaque (only with the crosshair on it, within 2.5 units), E or Esc closes it and re-captures the mouse.
 - Get out by scrolling up or using the nav, which stays visible (Esc first if the mouse is captured).
 - Nav "Projects" (and `/#projects`) flies straight in.
 - Home has no footer and no back-to-top; the room is the end of the page. Other pages keep the footer.
@@ -33,7 +33,7 @@ A walkable first-person 3D museum of my projects, at the bottom of the home page
 Room *n* uses `projects[n]`, `ROOMS[n]`, `EXHIBITS[n]` and `SHOWS[n]`. Adding a project means adding to all four and making space in `WALLS`.
 
 ## Checks
-- `node --test lib/museumMove.test.ts` (5 passing)
+- `node --test lib/*.test.ts` (7 passing)
 - `npx tsc --noEmit`, `npx eslint app/components lib`
 - Browser: Playwright is in `node_modules`; use `chromium.launch({ channel: "chrome", args: ["--use-gl=angle", "--enable-unsafe-swiftshader"] })`.
 - Headless Chrome can't hold a real pointer lock, so fake `requestPointerLock` / `pointerLockElement`.
@@ -46,7 +46,7 @@ Room *n* uses `projects[n]`, `ROOMS[n]`, `EXHIBITS[n]` and `SHOWS[n]`. Adding a 
 Real trackpad feel, real mouse capture (including scrolling while captured), a real phone, Safari.
 
 ## Open items
-- Home page has no email, GitHub or LinkedIn link since the footer was removed. Ideas: small nav links, or a contact plaque at the museum entrance.
+- Home page contact links only appear after playing all four exhibits (`unlocked` in `Museum.tsx`).
 - Plaques could use more detail for MMA Predictor and EmploiFirst.
 - `AGENTS.md` is out of date (old pages, design notes); change only if asked.
 

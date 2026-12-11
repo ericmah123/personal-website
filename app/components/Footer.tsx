@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { contact } from "@/lib/contact";
 
 export default function Footer() {
   // the home page ends in the museum
@@ -12,13 +13,13 @@ export default function Footer() {
           <div className="text-[13px] text-muted">
             © {new Date().getFullYear()} Eric Mah
           </div>
-          <a href="mailto:eric.mah25@gmail.com" className="footer-email">
-            eric.mah25@gmail.com
+          <a href={`mailto:${contact.email}`} className="footer-email">
+            {contact.email}
           </a>
         </div>
         <div className="socials">
           <a
-            href="https://github.com/ericmah123"
+            href={contact.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -29,7 +30,7 @@ export default function Footer() {
             </svg>
           </a>
           <a
-            href="https://www.linkedin.com/in/eric-mah2/"
+            href={contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"

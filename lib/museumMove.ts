@@ -30,7 +30,10 @@ export const WALLS: Block[] = [
 // footprint of what stands in each room (already turned to world axes)
 const EXHIBITS: Block[] = [
   { x: -7.5, z: 4.5, hx: 1.8, hz: 3 },
-  { x: 7.5, z: 4.5, hx: 1.1, hz: 2.3 },
+  // the shop, plus the partition either side of its back-room door
+  { x: 7.5, z: 4.025, hx: 1.1, hz: 1.725 },
+  { x: 7.5, z: 1.15, hx: 0.1, hz: 1.15 },
+  { x: 7.5, z: 7.975, hx: 0.1, hz: 1.025 },
   { x: -7.5, z: -4.5, hx: 2.1, hz: 2.1 },
   { x: 7.5, z: -4.5, hx: 1.1, hz: 2.8 },
 ]
@@ -45,17 +48,33 @@ const PLAQUES: Block[] = ROOMS.map(({ x, z, turn }) => ({
   hz: 0.2,
 }))
 
-const blocked = (x: number, z: number) =>
-  [...WALLS, ...EXHIBITS, ...PLAQUES].some((b) => Math.abs(x - b.x) < b.hx + BODY && Math.abs(z - b.z) < b.hz + BODY)
+/** Push-button stands that sit outside their exhibit: [room, x, z] on the exhibit's own axes (z faces the door). */
+export const KIOSKS = {
+  train: [0, -2.3, 2.05],
+  red: [2, -1.15, 2.45],
+  blue: [2, 1.15, 2.45],
+  bell: [2, -2.15, 2.45],
+} as const
+
+// exhibits sit 1 behind their room's centre
+const STANDS: Block[] = Object.values(KIOSKS).map(([room, x, z]) => {
+  const { x: rx, z: rz, turn } = ROOMS[room]
+  return { x: rx + x * Math.cos(turn) + (z - 1) * Math.sin(turn), z: rz - x * Math.sin(turn) + (z - 1) * Math.cos(turn), hx: 0.14, hz: 0.14 }
+})
+
+const DOOR: Block = { x: 7.5, z: 6.35, hx: 0.1, hz: 0.6 }
+
+const blocked = (x: number, z: number, doorOpen: boolean) =>
+  [...WALLS, ...EXHIBITS, ...PLAQUES, ...STANDS, ...(doorOpen ? [] : [DOOR])].some((b) => Math.abs(x - b.x) < b.hx + BODY && Math.abs(z - b.z) < b.hz + BODY)
 
 export const isMoveKey = (key: string) => /^([wasd]|arrow(up|down|left|right))$/i.test(key)
 
 /** One walking step. Axes resolve separately so you slide along walls instead of sticking. */
-export function walk(from: Spot, yaw: number, forward: number, strafe: number, distance: number): Spot {
+export function walk(from: Spot, yaw: number, forward: number, strafe: number, distance: number, doorOpen = false): Spot {
   const dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * distance
   const dz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * distance
-  const x = blocked(from.x + dx, from.z) ? from.x : from.x + dx
-  const z = blocked(x, from.z + dz) ? from.z : from.z + dz
+  const x = blocked(from.x + dx, from.z, doorOpen) ? from.x : from.x + dx
+  const z = blocked(x, from.z + dz, doorOpen) ? from.z : from.z + dz
   return { x, z }
 }
 
